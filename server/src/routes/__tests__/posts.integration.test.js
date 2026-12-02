@@ -10,7 +10,6 @@ import { prisma } from "../../db/client.js";
 import { resetDatabase } from "../../test-utils/fixtures.js";
 import { createTestUser } from "../../test-utils/fixtures.js";
 import { MAX_PAGE_SIZE } from "../../utils/pagination.js";
-import {expect} from "@playwright/test";
 
 beforeEach(async () => {
     await resetDatabase();
