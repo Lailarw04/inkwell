@@ -31,7 +31,13 @@ test("a user who registers can then log in with the same credentials (US-01, US-
 
     // login succeeds and identifies the same user
     expect(loginRes.status).toBe(200);
+    expect(loginRes.status).toBe(200);
     expect(loginRes.body.accessToken).toBeDefined();
-    expect(loginRes.body.user.id).toBe(registeredUser.id);
-    expect(loginRes.body.user.email).toBe("alice@example.com");
+
+    // Lecture 22: login returns only the public fields,
+    // never the email or the password hash.
+    expect(loginRes.body.user).toEqual({
+        id: registeredUser.id,
+        displayName: "Alice",
+    });
 });

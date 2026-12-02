@@ -7,7 +7,8 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getToken, getUser } from "../lib/auth";
+import { getToken } from "../lib/auth";
+import { useAuth } from "../lib/auth-context.js";
 
 const STATES = { IDLE: "idle", EDITING: "editing", PUBLISHING: "publishing" };
 export function PostEditor() {
@@ -15,6 +16,7 @@ export function PostEditor() {
     const [title, setTitle] = useState("");
     const [body, setBody] = useState("");
     const [errorMessage, setErrorMessage] = useState(null);
+    const { signOut } = useAuth();
     const navigate = useNavigate();
     async function handlePublish() {
         setStatus(STATES.PUBLISHING);
@@ -28,9 +30,13 @@ export function PostEditor() {
                 },
             // authorId added here: without it every publish attempt fails
             // server-side (see the auth.js note above).
-                body: JSON.stringify({ title, body, authorId: getUser
-                    ()?.id }),
+                body: JSON.stringify({ title, body }),
             });
+            if (response.status === 401) {
+                signOut();
+                navigate("/login");
+                return
+            }
             if (!response.ok) {
                 const { error } = await response.json();
                 setErrorMessage(error.message);
@@ -47,8 +53,7 @@ export function PostEditor() {
         <div>
             {/* h1 added: no page in the app has had one since Lecture 7's Router rewrite dropped Lecture 1's placeholder — a
                 real accessibility violation the axe-core check below catches. */}
-            <h1 className="text-2xl font-bold text-gray-900 mb-6">W
-                rite a new post</h1>
+            <h1 className="text-2xl font-bold text-gray-900 mb-6">Write a new post</h1>
             <form
                 className="space-y-4"
                 onSubmit={(e) => { e.preventDefault(); handlePublish(); }}

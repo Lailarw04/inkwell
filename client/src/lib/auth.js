@@ -20,8 +20,11 @@ export function saveUser(user) {
     localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 export function getUser() {
-    const raw = localStorage.getItem(USER_KEY);
-    return raw ? JSON.parse(raw) : null;
+    try {
+        return JSON.parse(localStorage.getItem(USER_KEY));
+    } catch {
+        return null; //corrupted value: treat as signed out
+    }
 }
 export function clearUser() {
     localStorage.removeItem(USER_KEY);
