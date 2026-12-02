@@ -4,8 +4,8 @@
 // client. Same accessible-field, single-status-value discipline as
 // PostEditor (Section 6.3).
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { saveToken, saveUser } from "../lib/auth";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../lib/auth-context.js";
 
 const STATES = { IDLE: "idle", EDITING: "editing", SUBMITTING: "submitting" };
 
@@ -14,6 +14,7 @@ export function LoginForm() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [errorMessage, setErrorMessage] = useState(null);
+    const { signIn } = useAuth();
     const navigate = useNavigate();
     async function handleLogin() {
         setStatus(STATES.SUBMITTING);
@@ -30,9 +31,7 @@ export function LoginForm() {
                 setStatus(STATES.EDITING);
                 return;
             }
-            const { accessToken, user } = await response.json();
-            saveToken(accessToken);
-            saveUser(user);
+            signIn(await response.json());
             navigate("/");
         } catch {
             setErrorMessage("Something went wrong. Please try again.");
@@ -42,8 +41,7 @@ export function LoginForm() {
 
     return (
         <div>
-            <h1 className="text-2xl font-bold text-gray-900 mb-6">L
-                og In</h1>
+            <h1 className="text-2xl font-bold text-gray-900 mb-6">Log In</h1>
             <form
                 className="space-y-4"
                 onSubmit={(e) => {
@@ -54,8 +52,7 @@ export function LoginForm() {
                 <div>
                     <label
                         htmlFor="login-email"
-                        className="block text-sm font-medium text-gray-70
-                        0"
+                        className="block text-sm font-medium text-gray-700"
                     >
                         Email
                     </label>
@@ -103,6 +100,12 @@ export function LoginForm() {
                     {status === STATES.SUBMITTING ? "Logging in…" : "Log In"}
                         </button>
                         </form>
-                        </div>
-                        );
-            }
+                        <p className="mt-4 text-sm text-gray-600">
+                No account yet?{" "}
+                <Link to="/register" className="text-indigo-600 underline">
+                    Register
+                </Link>
+            </p>
+        </div>
+    );
+}

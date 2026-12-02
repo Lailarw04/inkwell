@@ -30,6 +30,7 @@ test("full flow: register, publish, and browse (US-01, US-03, US-04 validation)"
     
     expect(registerRes.status).toBe(201);
     const { user, accessToken } = registerRes.body;
+    expect(user).toEqual({ id: expect.any(String), displayName: "Alice" });
     
     // Act: publish a real post as that user
     const publishRes = await request(app)
