@@ -12,7 +12,7 @@ export function Feed() {
         // "Loading posts…" (or crash, when the error body had no `posts`).
         fetch("/api/posts?page=1")
             .then((res) => {
-                if (!res.ok) throw new Error(`HTTP${res.status}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 return res.json();
             })
             .then((data) => setPosts(data.posts))

@@ -7,7 +7,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth-context.js";
 
-const linkClass = ({ isActive }) => `text-sm${isActive ? "font-semibold text-indigo-600" : "text-gray-600"}`;
+const linkClass = ({ isActive }) => `text-sm ${isActive ? "font-semibold text-indigo-600" : "text-gray-600"}`;
 
 export function NavBar() {
     const { user, signOut } = useAuth();

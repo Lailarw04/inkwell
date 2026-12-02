@@ -29,15 +29,24 @@ for (const viewport of viewports) {
         const runId = Date.now();
         const email = `e2e-${viewport.name}-${runId}@example.com`;
         const displayName = `E2E${viewport.name}${runId}`;
-        const title = `Hello from${viewport.name} (${runId})`;
+        const title = `Hello from ${viewport.name} (${runId})`;
         // Register through the UI: this also signs the user in
+
+            page.on("response", async (r) => {
+                if (r.url().includes("/api/")) {
+                    console.log(r.status(), r.request().method(), r.url(), (await r.text().catch(() => "")).slice(0, 200));
+                }
+            });
+            page.on("requestfailed", (r) => console.log("REQFAILED", r.url(), r.failure()?.errorText));
+            page.on("console", (m) => console.log("BROWSER", m.type(), m.text()));
+            
             await page.goto("http://localhost:5173/register");
         await page.getByLabel("Display name").fill(displayName);
             await page.getByLabel("Email").fill(email);
             await page.getByLabel("Password").fill("correcthorse");
             await page.getByRole("button", { name: "Register" }).click();
             await expect(page).toHaveURL("http://localhost:5173/");
-            await expect(page.getByText(`Signed in as${displayName}`)).toBeVisible();
+            await expect(page.getByText(`Signed in as ${displayName}`)).toBeVisible();
             // Publish a post.
             await page.getByRole("link", { name: "Write", exact: true }).click();
             await page.getByLabel("Title").fill(title);
@@ -49,7 +58,7 @@ for (const viewport of viewports) {
             const post = page.getByRole("listitem").filter({ hasText: title });
             await expect(post.getByRole("heading", { name: title
             })).toBeVisible();
-            await expect(post.getByText(`By${displayName}`)).toBeVisible();
+            await expect(post.getByText(`By ${displayName}`)).toBeVisible();
             // Log out: the signed-in links disappear.
             await page.getByRole("button", { name: "Log out" }).click();
             await expect(page.getByRole("link", { name: "Log in"
@@ -62,7 +71,7 @@ for (const viewport of viewports) {
             await page.getByLabel("Password").fill("correcthorse");
             await page.getByRole("button", { name: "Log In" }).click();
             await expect(page).toHaveURL("http://localhost:5173/");
-            await expect(page.getByText(`Signed in as${displayName}`)).toBeVisible();
+            await expect(page.getByText(`Signed in as ${displayName}`)).toBeVisible();
         });
     });
 }
